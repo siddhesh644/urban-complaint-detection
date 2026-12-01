@@ -1,0 +1,8 @@
+Drainage & Sewage: cover, drain, drain is, manhole, choked, is choked, without, onto
+Encroachment & Illegal Parking: illegal, have, on, blocking, stalls, stalls are, hawkers, unauthorised stalls
+Garbage & Sanitation: garbage, dustbin, dustbin is, waste, dumped, not, is foul, overflowing and
+Public Property Damage: broken, damaged, vandalised, railing, along, is broken, along the, signboard
+Road Damage: road, and uneven, in the, uneven, surface, everywhere after, breaker, breaker is
+Streetlight & Electrical: night, power, is sparking, sparking, light, pole, street light, at night
+Traffic & Signals: no, traffic, signal, crossing, working at, at the, markings, markings are
+Water Supply: water, pipe, supply, tanker, water supply, supply since, water is, delivered

@@ -1,0 +1,17 @@
+{
+  "Naive Bayes": {
+    "cv_f1_macro_mean": 0.9531,
+    "test_accuracy": 0.9594,
+    "test_f1_macro": 0.9594
+  },
+  "Logistic Regression": {
+    "cv_f1_macro_mean": 0.9578,
+    "test_accuracy": 0.9688,
+    "test_f1_macro": 0.9688
+  },
+  "Linear SVM": {
+    "cv_f1_macro_mean": 0.9742,
+    "test_accuracy": 0.9781,
+    "test_f1_macro": 0.9781
+  }
+}

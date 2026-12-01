@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urban Infrastructure Complaint Detection</title>
+<style>
+  :root{
+    --ground:#e9edf0; --panel:#ffffff; --ink:#14212b; --muted:#5b6b78; --line:#cfd8de;
+    --teal:#0f6b74; --teal-dark:#0a4f56; --high:#c2410c; --med:#a16207; --low:#2f6f4f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --ground:#11181d; --panel:#1a242b; --ink:#e8eef2; --muted:#93a4b0; --line:#2c3a43;
+           --teal:#4fb6c1; --teal-dark:#7fd0d9; --high:#fb923c; --med:#facc15; --low:#6ee7a8; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);
+       font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;line-height:1.5}
+  header{padding:28px clamp(16px,4vw,48px) 8px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(26px,4vw,38px);
+     margin:0 0 4px;letter-spacing:-.01em}
+  header p{margin:0;color:var(--muted);max-width:62ch}
+  main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;
+       padding:16px clamp(16px,4vw,48px) 48px}
+  @media (max-width:860px){ main{grid-template-columns:1fr} }
+  section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px}
+  h2{font-size:17px;margin:0 0 12px}
+  textarea{width:100%;min-height:150px;resize:vertical;padding:12px;font:inherit;color:var(--ink);
+           background:transparent;border:1px solid var(--line);border-radius:4px}
+  textarea:focus,button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  button,.btn{font:inherit;font-weight:600;cursor:pointer;border-radius:4px;padding:10px 16px;
+              border:1px solid var(--teal);background:var(--teal);color:#fff}
+  [data-theme=x]{}
+  @media (prefers-color-scheme: dark){ button.primary{color:#06242a} }
+  button.ghost{background:transparent;color:var(--teal-dark)}
+  button:hover{filter:brightness(1.08)}
+  .samples{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+  .samples small{color:var(--muted)}
+  .samples a{color:var(--teal-dark);cursor:pointer;font-size:14px;text-decoration:underline}
+  .err{color:var(--high);margin-top:10px;min-height:1.2em;font-size:14px}
+
+  /* result "ticket": the one memorable element */
+  .ticket{border-left:8px solid var(--line);padding:4px 0 4px 16px;margin-top:4px}
+  .ticket.High{border-color:var(--high)} .ticket.Medium{border-color:var(--med)} .ticket.Low{border-color:var(--low)}
+  .ticket .cat{font-family:Georgia,serif;font-size:26px;font-weight:700;margin:0}
+  .ticket .dept{color:var(--muted);margin:2px 0 12px}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 14px;font-size:15px}
+  dt{color:var(--muted)} dd{margin:0}
+  .pill{display:inline-block;padding:1px 10px;border-radius:99px;font-weight:700;font-size:14px;border:2px solid}
+  .pill.High{color:var(--high)} .pill.Medium{color:var(--med)} .pill.Low{color:var(--low)}
+  .bar{display:grid;grid-template-columns:150px 1fr 48px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+  .bar i{display:block;height:10px;background:var(--teal);border-radius:2px}
+  .bar .track{background:var(--ground);border-radius:2px}
+  .empty{color:var(--muted)}
+  .review{background:var(--ground);padding:8px 10px;border-radius:4px;font-size:14px;margin-bottom:10px}
+
+  .wide{grid-column:1/-1}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-bottom:16px}
+  .tablewrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-weight:600;color:var(--muted)}
+  .hint{font-size:13px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Urban Infrastructure Complaint Detection</h1>
+  <p>Paste a citizen complaint. The system finds the type of problem, the department that should handle it, how urgent it is, and where it is.</p>
+</header>
+<main>
+  <section aria-labelledby="h-in">
+    <h2 id="h-in">New complaint</h2>
+    <label for="text" class="empty">Describe the problem and where it is</label>
+    <textarea id="text" placeholder="Example: Open manhole without a cover near Station Road. Children walk here to school."></textarea>
+    <div class="row">
+      <button class="primary" id="go">Analyse complaint</button>
+      <button class="ghost" id="clear" type="button">Clear</button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <div class="samples">
+      <small>Try an example</small>
+      <a>Garbage has not been collected for 9 days near Gandhi Chowk. Bad smell and stray dogs.</a>
+      <a>Electric wire hanging dangerously from the pole outside the government school. Risk of accident.</a>
+      <a>Traffic signal not working at the main circle, long jam every morning.</a>
+      <a>no water supply since morning in lokmanya colony</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-out" aria-live="polite">
+    <h2 id="h-out">Result</h2>
+    <div id="result" class="empty">Submit a complaint to see its category, department and priority.</div>
+  </section>
+
+  <section class="wide" aria-labelledby="h-reg">
+    <h2 id="h-reg">Complaint register</h2>
+    <div class="stats">
+      <div><strong>By priority</strong><div id="pri"></div></div>
+      <div><strong>By category</strong><div id="cats"></div></div>
+    </div>
+    <div class="row" style="margin:0 0 12px">
+      <input type="file" id="file" accept=".csv" aria-label="Upload CSV with a text column">
+      <button class="ghost" id="upload" type="button">Analyse CSV</button>
+      <a class="btn ghost" href="/api/export" style="text-decoration:none">Download register</a>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>#</th><th>Complaint</th><th>Category</th><th>Priority</th><th>Location</th><th>Time</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="6" class="empty">No complaints yet. Submit one above or upload a CSV with a <code>text</code> column.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function bars(obj, total){
+  const keys = Object.keys(obj);
+  if(!keys.length) return '<span class="empty">No data yet</span>';
+  return keys.map(k => `<div class="bar" style="grid-template-columns:150px 1fr 28px">
+    <span>${esc(k)}</span><span class="track"><i style="width:${total? obj[k]/total*100:0}%"></i></span><span>${obj[k]}</span></div>`).join('');
+}
+
+function showResult(r){
+  $('result').className = '';
+  $('result').innerHTML = `
+    <div class="ticket ${r.priority}">
+      <p class="cat">${esc(r.category)}</p>
+      <p class="dept">Send to: ${esc(r.department)}</p>
+      ${r.needs_review ? '<div class="review">Low confidence: a person should check this category.</div>' : ''}
+      <dl>
+        <dt>Priority</dt><dd><span class="pill ${r.priority}">${r.priority}</span>
+          ${r.priority_reasons.length ? ' <span class="empty">(' + r.priority_reasons.map(esc).join(', ') + ')</span>' : ''}</dd>
+        <dt>Location</dt><dd>${esc(r.location)}</dd>
+        <dt>Confidence</dt><dd>${r.confidence}%</dd>
+      </dl>
+      <strong style="font-size:14px">Other possible categories</strong>
+      ${r.top3.map(t => `<div class="bar"><span>${esc(t.category)}</span><span class="track"><i style="width:${t.p}%"></i></span><span>${t.p}%</span></div>`).join('')}
+    </div>`;
+}
+
+async function refresh(){
+  const d = await (await fetch('/api/register')).json();
+  $('pri').innerHTML = bars(d.by_priority, d.total);
+  $('cats').innerHTML = bars(d.by_category, d.total);
+  $('rows').innerHTML = d.complaints.length ? d.complaints.map(r => `<tr>
+    <td>${r.id}</td><td>${esc(r.text)}</td><td>${esc(r.category)}</td>
+    <td><span class="pill ${r.priority}">${r.priority}</span></td><td>${esc(r.location)}</td><td>${esc(r.time)}</td></tr>`).join('')
+    : '<tr><td colspan="6" class="empty">No complaints yet. Submit one above or upload a CSV with a <code>text</code> column.</td></tr>';
+}
+
+$('go').onclick = async () => {
+  $('err').textContent = '';
+  const res = await fetch('/api/analyse', {method:'POST', headers:{'Content-Type':'application/json'},
+                                          body: JSON.stringify({text: $('text').value})});
+  const d = await res.json();
+  if(!res.ok){ $('err').textContent = d.error; return; }
+  showResult(d); refresh();
+};
+$('clear').onclick = () => { $('text').value=''; $('err').textContent=''; $('text').focus(); };
+document.querySelectorAll('.samples a').forEach(a => a.onclick = () => { $('text').value = a.textContent; $('text').focus(); });
+$('upload').onclick = async () => {
+  const f = $('file').files[0];
+  if(!f){ $('err').textContent = 'Choose a CSV file first.'; return; }
+  const fd = new FormData(); fd.append('file', f);
+  const res = await fetch('/api/batch', {method:'POST', body: fd});
+  const d = await res.json();
+  $('err').textContent = res.ok ? `Analysed ${d.count} complaints.` : d.error;
+  refresh();
+};
+refresh();
+</script>
+</body>
+</html>

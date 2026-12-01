@@ -1,0 +1,14 @@
+                                precision    recall  f1-score   support
+
+             Drainage & Sewage       0.96      0.95      0.96        80
+Encroachment & Illegal Parking       0.99      0.97      0.98        80
+          Garbage & Sanitation       0.99      0.97      0.98        80
+        Public Property Damage       0.97      0.95      0.96        80
+                   Road Damage       0.95      0.99      0.97        80
+      Streetlight & Electrical       0.97      0.97      0.97        80
+             Traffic & Signals       0.95      0.96      0.96        80
+                  Water Supply       0.96      0.97      0.97        80
+
+                      accuracy                           0.97       640
+                     macro avg       0.97      0.97      0.97       640
+                  weighted avg       0.97      0.97      0.97       640
